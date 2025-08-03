@@ -1,0 +1,31 @@
+import json
+import datetime
+
+def convert_iso_to_millis(iso_str):
+    dt = datetime.datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+    return int(dt.timestamp() * 1000)
+
+def transform_data(data1, data2):
+    result = []
+    for item in data1:
+        result.append({
+            "timestamp": convert_iso_to_millis(item["time"]),
+            "value": item["val"],
+            "device": item["device"]
+        })
+    for item in data2:
+        result.append({
+            "timestamp": item["ts"],
+            "value": item["value"],
+            "device": item["dev"]
+        })
+    result.sort(key=lambda x: x["timestamp"])
+    return result
+
+if __name__ == "__main__":
+    with open("data-1.json") as f1, open("data-2.json") as f2:
+        data1 = json.load(f1)
+        data2 = json.load(f2)
+    unified_data = transform_data(data1, data2)
+    with open("data-result.json", "w") as fout:
+        json.dump(unified_data, fout, indent=2)
